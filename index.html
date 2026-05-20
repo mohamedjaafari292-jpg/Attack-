@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>∅</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&family=Orbitron:wght@700;900&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Share Tech Mono',monospace;cursor:none;}
+
+/* CURSOR */
+#cur{position:fixed;width:16px;height:16px;border:1px solid #ff0022;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);box-shadow:0 0 6px #ff0022,0 0 14px #ff002255;}
+#cur::after{content:'';position:absolute;top:50%;left:50%;width:3px;height:3px;background:#ff0022;border-radius:50%;transform:translate(-50%,-50%);}
+
+/* MATRIX */
+#mx{position:fixed;inset:0;z-index:0;}
+
+/* CRT */
+#crt{position:fixed;inset:0;z-index:500;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.1) 2px,rgba(0,0,0,.1) 4px);
+  animation:flk 7s infinite;}
+@keyframes flk{0%,88%,90%,92%,100%{opacity:1;}89%{opacity:.75;}91%{opacity:.9;}}
+#vig{position:fixed;inset:0;z-index:499;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%,transparent 40%,rgba(0,0,0,.92) 100%);}
+
+/* APP */
+#app{position:relative;z-index:10;width:100%;max-width:920px;height:100vh;margin:0 auto;display:flex;flex-direction:column;align-items:center;padding:10px 16px 10px;}
+
+/* TOPBAR */
+#topbar{width:100%;display:flex;justify-content:space-between;font-size:.55rem;color:#003311;letter-spacing:.14em;margin-bottom:6px;border-bottom:1px solid #00ff410d;padding-bottom:4px;}
+.tblink{animation:tbB 1.2s step-end infinite;}
+@keyframes tbB{0%,100%{opacity:1;}50%{opacity:.2;}}
+
+/* EYES */
+#eyeC{display:block;filter:drop-shadow(0 0 12px #ff0022) drop-shadow(0 0 35px #99000e) drop-shadow(0 0 70px #55000a);margin-bottom:2px;}
+
+/* NAME */
+#nm{font-family:'Orbitron',sans-serif;font-size:1.1rem;font-weight:700;color:#00b4ff;letter-spacing:.35em;
+  text-shadow:0 0 10px #00b4ff,0 0 28px #0055ff,0 0 55px #0033cc;animation:nmG 3s ease-in-out infinite;margin-bottom:2px;}
+@keyframes nmG{0%,100%{text-shadow:0 0 10px #00b4ff,0 0 28px #0055ff;}50%{text-shadow:0 0 22px #55ddff,0 0 55px #0088ff,0 0 90px #0044cc;}}
+
+/* DANGER */
+#dng{font-family:'Orbitron',sans-serif;font-size:1.9rem;font-weight:900;color:#ff0022;letter-spacing:.45em;
+  text-shadow:0 0 14px #ff0022,0 0 38px #aa0011,0 0 75px #550008;
+  animation:dngB .85s step-end infinite,dngG 5s infinite;margin-bottom:4px;}
+@keyframes dngB{0%,47%{opacity:1;}48%,100%{opacity:.08;}}
+@keyframes dngG{0%,84%,100%{transform:translate(0);}
+  85%{transform:translate(-5px,1px);text-shadow:-5px 0 #ff0022,5px 0 #00ffff;}
+  86%{transform:translate(5px,-2px);text-shadow:5px 0 #ff0022,-5px 0 #ff00cc;}
+  87%{transform:translate(-2px,0);}88%{transform:translate(0);}92%{transform:translate(3px,0);}93%{transform:translate(0);}}
+
+/* DIVIDER */
+.dv{width:100%;height:1px;background:linear-gradient(90deg,transparent,#ff0022 15%,#00ff41 50%,#00b4ff 85%,transparent);margin:3px 0;animation:dvP 2s ease-in-out infinite;}
+@keyframes dvP{0%,100%{opacity:.25;}50%{opacity:1;}}
+
+/* ── DOWNLOAD PROGRESS BAR (Play Store style) ── */
+#dlPanel{
+  width:100%;
+  background:rgba(0,6,0,.95);
+  border:1px solid #00ff4118;
+  border-left:2px solid #00ff41;
+  padding:6px 12px;
+  flex-shrink:0;
+  margin-bottom:2px;
+}
+#dlTitle{font-size:.58rem;color:#004418;letter-spacing:.12em;margin-bottom:4px;}
+.dlRow{display:flex;align-items:center;gap:8px;margin-bottom:3px;}
+.dlName{font-size:.58rem;color:#00aa33;width:160px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dlBar{flex:1;height:4px;background:#001a00;border-radius:2px;overflow:hidden;position:relative;}
+.dlFill{height:100%;border-radius:2px;background:linear-gradient(90deg,#00ff41,#00b4ff);box-shadow:0 0 6px #00ff41;transition:width .1s linear;}
+.dlPct{font-size:.55rem;color:#006622;width:32px;text-align:right;flex-shrink:0;}
+.dlStatus{font-size:.52rem;color:#003311;flex-shrink:0;width:70px;text-align:right;}
+
+/* VICTIM */
+#vPanel{
+  width:100%;
+  background:rgba(40,0,0,.12);
+  border:1px solid rgba(255,0,34,.2);
+  border-left:2px solid #ff0022;
+  padding:4px 10px;flex-shrink:0;
+  box-shadow:0 0 18px rgba(255,0,34,.08),inset 0 0 18px rgba(255,0,34,.03);
+  margin-bottom:2px;
+}
+.vrow{display:flex;flex-wrap:wrap;gap:8px 14px;}
+.vl{font-size:.55rem;color:#440011;letter-spacing:.1em;}
+.vv{font-size:.55rem;color:#ff3344;font-weight:bold;text-shadow:0 0 5px #ff0022;animation:vvP 2.2s ease-in-out infinite;}
+@keyframes vvP{0%,100%{opacity:1;}50%{opacity:.65;}}
+.vv.ld{color:#300008;animation:ldA .8s step-end infinite;}
+@keyframes ldA{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+/* CRIT WARN */
+#crit{font-family:'VT323',monospace;font-size:.8rem;color:#ff3344;letter-spacing:.05em;min-height:1.2em;width:100%;padding:2px 8px;text-shadow:0 0 7px #ff0022;flex-shrink:0;}
+
+/* TERMINAL */
+#term{width:100%;flex:1;min-height:0;border:1px solid #00ff4118;border-top:1px solid #00ff4130;
+  background:rgba(0,5,0,.92);display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 0 25px #00ff410a,inset 0 0 40px rgba(0,255,65,.015);}
+#tHead{padding:3px 10px;background:#000800;border-bottom:1px solid #00ff4115;display:flex;justify-content:space-between;font-size:.55rem;color:#003b11;flex-shrink:0;}
+#tBody{flex:1;overflow:hidden;position:relative;padding:4px 10px 4px;}
+#logW{position:absolute;bottom:0;left:10px;right:10px;}
+.ll{font-size:.62rem;line-height:1.52;white-space:pre;overflow:hidden;text-overflow:ellipsis;animation:lIn .06s ease;}
+@keyframes lIn{from{opacity:0;transform:translateX(-5px);}to{opacity:1;transform:none;}}
+.cg{color:#00ff41;}.cy{color:#ffcc00;}.cc{color:#00e5ff;}.cr{color:#ff3344;}.cw{color:#666;}
+.cd{color:#003a0f;}.cb{color:#00b4ff;}.cm{color:#cc00ff;}.cx{color:#ff6600;}.cR{color:#ff0022;font-weight:bold;text-shadow:0 0 5px #ff0022;}
+.cur2{display:inline-block;width:6px;height:.75em;background:#00ff41;animation:cB .7s step-end infinite;vertical-align:text-bottom;margin-left:1px;}
+@keyframes cB{0%,100%{opacity:1;}50%{opacity:0;}}
+</style>
+</head>
+<body>
+<div id="cur"></div>
+<canvas id="mx"></canvas>
+<div id="crt"></div>
+<div id="vig"></div>
+
+<div id="app">
+  <div id="topbar">
+    <span class="tblink">▶ ROOT@PHANTOM [UID:0] [RING-0]</span>
+    <span id="tbM">NODE:TOR/░░░░░░░░</span>
+    <span id="tbR">--:--:--</span>
+  </div>
+
+  <canvas id="eyeC" width="380" height="112"></canvas>
+  <div id="nm">ja&#226;fari</div>
+  <div id="dng">█ DANGER █</div>
+  <div class="dv"></div>
+
+  <!-- DOWNLOAD BARS (Play Store style) -->
+  <div id="dlPanel">
+    <div id="dlTitle">◈ PACKAGE EXTRACTION IN PROGRESS ◈</div>
+    <div class="dlRow"><span class="dlName" id="dn0">shadow-core-v4.7</span><div class="dlBar"><div class="dlFill" id="df0" style="width:0%"></div></div><span class="dlPct" id="dp0">0%</span><span class="dlStatus" id="ds0">LOADING...</span></div>
+    <div class="dlRow"><span class="dlName" id="dn1">exploit-kit-9.0</span><div class="dlBar"><div class="dlFill" id="df1" style="width:0%"></div></div><span class="dlPct" id="dp1">0%</span><span class="dlStatus" id="ds1">QUEUED</span></div>
+    <div class="dlRow"><span class="dlName" id="dn2">rootkit-persist</span><div class="dlBar"><div class="dlFill" id="df2" style="width:0%"></div></div><span class="dlPct" id="dp2">0%</span><span class="dlStatus" id="ds2">QUEUED</span></div>
+  </div>
+
+  <!-- VICTIM DATA -->
+  <div id="vPanel">
+    <div class="vrow">
+      <span class="vl">◈ IP</span><span class="vv ld" id="vIP">SCANNING...</span>
+      <span class="vl">◈ GEO</span><span class="vv ld" id="vGeo">LOCATING...</span>
+      <span class="vl">◈ ISP</span><span class="vv ld" id="vISP">PROBING...</span>
+      <span class="vl">◈ CPU</span><span class="vv" id="vCPU">--</span>
+      <span class="vl">◈ RAM</span><span class="vv" id="vRAM">--</span>
+      <span class="vl">◈ BAT</span><span class="vv" id="vBat">--</span>
+      <span class="vl">◈ LANG</span><span class="vv" id="vLng">--</span>
+    </div>
+  </div>
+
+  <div id="crit"></div>
+
+  <div id="term">
+    <div id="tHead">
+      <span>root@phantom:~# █BREACH ACTIVE█ [T:<span id="thrN">0</span>] [PKT:<span id="pktN">0</span>]</span>
+      <span id="tCk">--:--:--</span>
+    </div>
+    <div id="tBody">
+      <div id="logW">
+        <div class="ll cg" id="curLine">$ <span class="cur2"></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── CURSOR ── */
+const curEl=document.getElementById('cur');
+document.addEventListener('mousemove',e=>{curEl.style.left=e.clientX+'px';curEl.style.top=e.clientY+'px';});
+
+/* ── HELPERS ── */
+function rnd(a,b){return(Math.random()*(b-a)+a)|0;}
+function rndHex(n){return[...Array(n)].map(()=>(Math.random()*16|0).toString(16).toUpperCase()).join('');}
+function rndBin(n){return[...Array(n)].map(()=>Math.random()>.5?'1':'0').join('');}
+function rndIP(){return rnd(10,250)+'.'+rnd(0,255)+'.'+rnd(0,255)+'.'+rnd(1,254);}
+function rndAddr(){return'0x'+rndHex(8);}
+
+/* ── MATRIX RAIN ── */
+(function(){
+  const cv=document.getElementById('mx');
+  const ctx=cv.getContext('2d');
+  const CH='アァイィウェオカキクケコサシスセソタチツテトナニヌネノハヒフヘホ0123456789ABCDEFabcdef<>[]{}|/*%$#@!?∅∆∇∑√∞≠←→↑↓';
+  const SZ=11;
+  let cols,drops;
+  function resize(){
+    cv.width=window.innerWidth;cv.height=window.innerHeight;
+    cols=Math.ceil(cv.width/SZ);
+    drops=Array(cols).fill(0).map(()=>-(Math.random()*cv.height/SZ)|0);
+  }
+  resize();window.addEventListener('resize',resize);
+  function draw(){
+    ctx.fillStyle='rgba(0,0,0,0.028)';ctx.fillRect(0,0,cv.width,cv.height);
+    for(let i=0;i<cols;i++){
+      const ch=CH[Math.random()*CH.length|0];
+      const head=Math.random()>.93;
+      const faint=Math.random()>.6;
+      ctx.font=(head?'bold ':'')+SZ+'px Share Tech Mono';
+      if(head) ctx.fillStyle='#ccffdd';
+      else if(faint) ctx.fillStyle='rgba(0,255,65,.18)';
+      else ctx.fillStyle='#00ff41';
+      ctx.fillText(ch,i*SZ,drops[i]*SZ);
+      if(Math.random()>.987){ctx.fillStyle='rgba(255,0,34,.55)';ctx.fillText(CH[Math.random()*CH.length|0],i*SZ,drops[i]*SZ);}
+      if(drops[i]*SZ>cv.height&&Math.random()>.965)drops[i]=0;
+      drops[i]++;
+    }
+  }
+  setInterval(draw,24);
+})();
+
+/* ── EYES ── */
+(function(){
+  const cv=document.getElementById('eyeC');
+  const cx=cv.getContext('2d');
+  let t=0,bT=0,bS=0;
+  function r(a,b){return Math.random()*(b-a)+a;}
+
+  function drawEye(ox,oy,blink,px,py){
+    const W=145,H=46;
+    cx.save();cx.translate(ox,oy);
+
+    /* sclera clip */
+    cx.save();
+    cx.beginPath();cx.ellipse(0,0,W*.52,H*.5,0,0,Math.PI*2);cx.clip();
+    const scl=cx.createRadialGradient(-W*.1,-H*.08,1,0,0,W*.5);
+    scl.addColorStop(0,'#1c0101');scl.addColorStop(.6,'#0a0000');scl.addColorStop(1,'#000');
+    cx.fillStyle=scl;cx.fillRect(-W,-H,W*2,H*2);
+
+    /* blood veins */
+    cx.globalAlpha=.45;
+    [[- W*.5,-H*.06,-W*.15,H*.1],[W*.5,-H*.08,W*.16,H*.09],
+     [-W*.46,H*.16,-W*.13,-H*.08],[W*.47,H*.14,W*.14,-H*.07],
+     [-W*.41,H*.04,-W*.1,H*.14],[W*.43,-H*.02,W*.11,H*.13],
+     [-W*.36,-H*.18,-W*.08,-H*.05],[W*.38,-H*.16,W*.09,-H*.06]
+    ].forEach(([x1,y1,x2,y2])=>{
+      const g=cx.createLinearGradient(x1,y1,x2,y2);
+      g.addColorStop(0,'rgba(170,0,0,0)');g.addColorStop(.5,'rgba(200,10,10,.8)');g.addColorStop(1,'rgba(150,0,0,0)');
+      cx.beginPath();cx.moveTo(x1,y1);cx.quadraticCurveTo((x1+x2)/2+r(-6,6),(y1+y2)/2+r(-5,5),x2,y2);
+      cx.strokeStyle=g;cx.lineWidth=r(.4,1.2);cx.stroke();
+    });
+    cx.globalAlpha=1;
+
+    /* iris */
+    cx.translate(px,py);
+    const IR=H*.34;
+    const iG=cx.createRadialGradient(-IR*.12,-IR*.1,IR*.03,0,0,IR);
+    iG.addColorStop(0,'#900000');iG.addColorStop(.35,'#580000');iG.addColorStop(.75,'#280000');iG.addColorStop(1,'#0a0000');
+    cx.beginPath();cx.arc(0,0,IR,0,Math.PI*2);cx.fillStyle=iG;cx.fill();
+    /* fiber lines */
+    for(let a=0;a<Math.PI*2;a+=Math.PI/20){
+      const len=r(.55,.95);
+      cx.beginPath();cx.moveTo(Math.cos(a)*IR*.1,Math.sin(a)*IR*.1);
+      cx.lineTo(Math.cos(a+r(-.12,.12))*IR*len,Math.sin(a+r(-.12,.12))*IR*len);
+      cx.strokeStyle=`rgba(${140+r(0,80)|0},0,0,${r(.12,.3).toFixed(2)})`;cx.lineWidth=r(.25,.65);cx.stroke();
+    }
+    /* limbal ring */
+    cx.beginPath();cx.arc(0,0,IR,0,Math.PI*2);cx.strokeStyle='rgba(100,0,0,.95)';cx.lineWidth=2;cx.stroke();
+    /* slit pupil */
+    const sw=IR*.1+Math.sin(t*1.3)*IR*.025;
+    const pG=cx.createRadialGradient(0,0,0,0,0,IR*.25);
+    pG.addColorStop(0,'#000');pG.addColorStop(1,'#080000');
+    cx.beginPath();cx.ellipse(0,0,sw,IR*.28,0,0,Math.PI*2);cx.fillStyle=pG;cx.fill();
+    /* glint */
+    cx.save();cx.translate(-IR*.14,-IR*.13);cx.rotate(-.5);
+    const glG=cx.createRadialGradient(0,0,0,0,0,IR*.13);
+    glG.addColorStop(0,'rgba(255,70,70,.5)');glG.addColorStop(1,'rgba(255,70,70,0)');
+    cx.beginPath();cx.ellipse(0,0,IR*.13,IR*.065,0,0,Math.PI*2);cx.fillStyle=glG;cx.fill();cx.restore();
+    /* outer glow ring */
+    cx.beginPath();cx.arc(0,0,IR+1,0,Math.PI*2);cx.strokeStyle='rgba(255,0,30,.85)';cx.lineWidth=.8;cx.stroke();
+    cx.beginPath();cx.arc(0,0,IR+3.5,0,Math.PI*2);cx.strokeStyle='rgba(255,0,30,.18)';cx.lineWidth=5;cx.stroke();
+    cx.restore(); /* end sclera clip */
+
+    /* blink */
+    if(blink>.01){
+      cx.save();
+      const bc=cx.createLinearGradient(0,-H*.5,0,H*.5);
+      bc.addColorStop(0,'#000');bc.addColorStop(1,'#000');
+      /* upper */
+      cx.fillStyle='#000';
+      cx.beginPath();cx.moveTo(-W*.55,0);
+      cx.bezierCurveTo(-W*.25,-H*.56,W*.25,-H*.56,W*.55,0);
+      cx.lineTo(W*.55,-H*blink*1.1);
+      cx.bezierCurveTo(W*.25,-H*.56-H*blink*.9,-W*.25,-H*.56-H*blink*.9,-W*.55,-H*blink*1.1);
+      cx.closePath();cx.fill();
+      /* lower */
+      cx.beginPath();cx.moveTo(-W*.55,0);
+      cx.bezierCurveTo(-W*.25,H*.56,W*.25,H*.56,W*.55,0);
+      cx.lineTo(W*.55,H*blink*.75);
+      cx.bezierCurveTo(W*.25,H*.56+H*blink*.5,-W*.25,H*.56+H*blink*.5,-W*.55,H*blink*.75);
+      cx.closePath();cx.fill();cx.restore();
+    }
+
+    /* lid contour */
+    cx.save();cx.strokeStyle='rgba(55,0,0,.85)';cx.lineWidth=1.6;
+    cx.beginPath();cx.moveTo(-W*.52,0);cx.bezierCurveTo(-W*.26,-H*.54,W*.26,-H*.54,W*.52,0);cx.stroke();
+    cx.beginPath();cx.moveTo(-W*.52,0);cx.bezierCurveTo(-W*.26,H*.54,W*.26,H*.54,W*.52,0);cx.stroke();
+    /* lashes */
+    cx.strokeStyle='rgba(35,0,0,.55)';cx.lineWidth=.7;
+    [-W*.38,-W*.25,-W*.11,W*.0,W*.11,W*.25,W*.38].forEach(lx=>{
+      const base=-H*.5+Math.abs(lx)/W*.15*H;
+      cx.beginPath();cx.moveTo(lx,base);cx.lineTo(lx+r(-3,3),base-r(3,8));cx.stroke();
+    });cx.restore();
+    cx.restore();
+  }
+
+  function frame(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    t+=.018;bT++;
+    if(bT>(260+r(0,240))|0){bT=0;bS=.01;}
+    if(bS>0){bS=Math.min(bS+.13,1);if(bS>=1)bS=-1;}
+    if(bS<0){bS=Math.min(bS+.13,0);}
+    const blink=bS>0?bS:bS<0?1+bS:0;
+    const px=Math.sin(t*.63)*17+Math.sin(t*.21)*4;
+    const py=Math.sin(t*.37)*6+Math.sin(t*.68)*2;
+    drawEye(90,56,blink,px,py);
+    drawEye(290,56,blink,px,py);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ── CLOCK ── */
+function clockTick(){
+  const s=new Date().toTimeString().slice(0,8);
+  document.getElementById('tCk').textContent=s;
+  document.getElementById('tbR').textContent=s;
+  document.getElementById('tbM').textContent='NODE:TOR/'+Math.random().toString(16).slice(2,10).toUpperCase();
+}
+setInterval(clockTick,1000);clockTick();
+let pkt=0;
+setInterval(()=>{document.getElementById('thrN').textContent=rnd(6,32);pkt+=rnd(800,4000);document.getElementById('pktN').textContent=pkt.toLocaleString();},650);
+
+/* ── DOWNLOAD BARS (Play Store style animated) ── */
+const pkgs=[
+  {name:'shadow-core-v4.7.2',  finalStatus:'INSTALLED'},
+  {name:'exploit-kit-9.0',     finalStatus:'INJECTED'},
+  {name:'rootkit-persist-3.1', finalStatus:'RESIDENT'},
+];
+const barStates=[{p:0,active:false,done:false},{p:0,active:false,done:false},{p:0,active:false,done:false}];
+
+function startBar(idx){
+  barStates[idx].active=true;
+  document.getElementById('ds'+idx).textContent='LOADING...';
+  document.getElementById('ds'+idx).style.color='#00aa33';
+  const iv=setInterval(()=>{
+    const st=barStates[idx];
+    if(st.done){clearInterval(iv);return;}
+    const inc=Math.random()>0.85?rnd(0,1):rnd(1,6);
+    st.p=Math.min(st.p+inc,100);
+    document.getElementById('df'+idx).style.width=st.p+'%';
+    document.getElementById('dp'+idx).textContent=st.p+'%';
+    if(st.p>=100){
+      st.done=true;clearInterval(iv);
+      document.getElementById('ds'+idx).textContent=pkgs[idx].finalStatus;
+      document.getElementById('ds'+idx).style.color='#00ff41';
+      document.getElementById('df'+idx).style.background='linear-gradient(90deg,#00ff41,#00ffcc)';
+      if(idx<2) setTimeout(()=>startBar(idx+1),rnd(300,700));
+    }
+  },rnd(60,180));
+}
+setTimeout(()=>startBar(0),800);
+
+/* ── VICTIM DATA ── */
+document.getElementById('vCPU').textContent=(navigator.hardwareConcurrency||'?')+' CORES';
+document.getElementById('vRAM').textContent=(navigator.deviceMemory?navigator.deviceMemory+'GB':'?');
+document.getElementById('vLng').textContent=navigator.language||'?';
+if(navigator.getBattery){
+  navigator.getBattery().then(b=>{document.getElementById('vBat').textContent=(b.level*100|0)+'%'+(b.charging?' ⚡':'▼');}).catch(()=>{});
+}
+fetch('https://ipapi.co/json/').then(r=>r.json()).then(d=>{
+  document.getElementById('vIP').textContent=d.ip||'MASKED';
+  document.getElementById('vGeo').textContent=(d.city||'?')+', '+(d.country_name||'?');
+  document.getElementById('vISP').textContent=(d.org||'UNKNOWN').slice(0,26);
+  ['vIP','vGeo','vISP'].forEach(id=>document.getElementById(id).classList.remove('ld'));
+  addLog({c:'cR',t:`[★ TARGET LOCKED] IP: ${d.ip}  →  ${d.city}, ${d.country_name}`});
+  addLog({c:'cr',t:`[★ ISP EXPOSED  ] ${d.org||'UNKNOWN'}`});
+}).catch(()=>{
+  document.getElementById('vIP').textContent='VPN/MASKED';
+  document.getElementById('vGeo').textContent='HIDDEN';
+  document.getElementById('vISP').textContent='ENCRYPTED';
+  ['vIP','vGeo','vISP'].forEach(id=>document.getElementById(id).classList.remove('ld'));
+});
+
+/* ── TYPEWRITER WARNINGS ── */
+const WARNS=[
+  '⚠ CRITICAL: Ring-0 kernel access confirmed — host fully compromised',
+  '⚠ WARNING: Memory 0x'+rndHex(8)+' overwritten — rootkit persists across reboot',
+  '⚠ ALERT: Layer-7 firewall bypassed — deep packet capture active on all interfaces',
+  '⚠ CRITICAL: Anti-forensics armed — shredding 0x'+rndHex(4)+' log sectors',
+  '⚠ ALERT: MITM intercept active — credentials being mirrored in real-time',
+  '⚠ WARNING: Identity rerouted via '+rnd(4,9)+'-hop TOR chain — untraceable',
+];
+let wI=0;
+function typeWarn(){
+  const el=document.getElementById('crit');
+  const txt=WARNS[wI++%WARNS.length];
+  el.textContent='';let i=0;
+  const iv=setInterval(()=>{el.textContent+=txt[i++];if(i>=txt.length){clearInterval(iv);setTimeout(typeWarn,3800);}},20);
+}
+setTimeout(typeWarn,1000);
+
+/* ── ASYNC LOG THREADS ── */
+const POOL=[
+  ()=>({c:'cy',t:`[PKG  T${rnd(1,9)}] Loading: ${pkgs[rnd(0,2)].name} ...`}),
+  ()=>({c:'cg',t:`[PKG  T${rnd(1,9)}] SHA-512: ${rndHex(32)} ✓`}),
+  ()=>{const p=rnd(5,99);const f=Math.round(p/10);return{c:'cw',t:`         [${'█'.repeat(f)}${'░'.repeat(10-f)}] ${p}%`};},
+  ()=>({c:'cg',t:`[PKG  T${rnd(1,9)}] ${rnd(12,280)} modules injected successfully`}),
+  ()=>({c:'cc',t:`[NET  T${rnd(1,9)}] Route → ${rndIP()}:${rnd(1024,65535)} via TOR`}),
+  ()=>({c:'cg',t:`[NET  T${rnd(1,9)}] AES-256-GCM tunnel active. RTT:${rnd(4,120)}ms`}),
+  ()=>({c:'cc',t:`[NET  T${rnd(1,9)}] Chain: ${rndHex(6)}→${rndHex(6)}→${rndHex(6)}→EXIT`}),
+  ()=>({c:'cr',t:`[NET  T${rnd(1,9)}] IDS evasion: TTL manipulation + fragmentation`}),
+  ()=>({c:'cm',t:`[ENC  T${rnd(1,9)}] Decrypting payload... key:${rndHex(24)}`}),
+  ()=>({c:'cm',t:`[ENC  T${rnd(1,9)}] Done. Entropy:${(Math.random()*2+6).toFixed(4)} b/byte`}),
+  ()=>({c:'cd',t:`[MEM ] ${rndAddr()}: ${[...Array(8)].map(()=>rndHex(2)).join(' ')} |${[...Array(8)].map(()=>String.fromCharCode(rnd(33,126))).join('')}|`}),
+  ()=>({c:'cd',t:`[BIN ] ${rndBin(32)} ${rndBin(16)} [${rndHex(4)}]`}),
+  ()=>({c:'cg',t:`[SYS  T${rnd(1,9)}] CPU:${rnd(58,99)}% MEM:${rnd(44,96)}% IO:${rnd(1,9)}.${rnd(0,9)}Gb/s`}),
+  ()=>({c:'cy',t:`[EXEC T${rnd(1,9)}] Shellcode injection @ ${rndAddr()} ...`}),
+  ()=>({c:'cg',t:`[EXEC T${rnd(1,9)}] Resident. PID:${rnd(100,32768)}`}),
+  ()=>({c:'cr',t:`[WARN T${rnd(1,9)}] Anomaly sector 0x${rndHex(4)} — suppressed`}),
+  ()=>({c:'cg',t:`[OK   T${rnd(1,9)}] Forensic trace zeroed. Shredder: ARMED`}),
+  ()=>({c:'cb',t:`[P2P  T${rnd(1,9)}] Peer handshake: ${rndHex(40)}`}),
+  ()=>({c:'cx',t:`[EXPL T${rnd(1,9)}] CVE-${rnd(2022,2025)}-${rnd(1000,99999)} — payload staged`}),
+  ()=>({c:'cx',t:`[EXPL T${rnd(1,9)}] Heap overflow @ ${rndAddr()} — TRIGGERED`}),
+  ()=>({c:'cm',t:`[CRPT] Block #${rnd(800000,960000)} — ${rndHex(24)}`}),
+  ()=>({c:'cg',t:`[OK   T${rnd(1,9)}] All threads synced. Signal pending...`}),
+];
+
+const MAX=28;let shown=[];
+function addLog(e){
+  const wrap=document.getElementById('logW');
+  const cl=document.getElementById('curLine');
+  const d=document.createElement('div');
+  d.className='ll '+e.c;d.textContent=e.t;
+  wrap.insertBefore(d,cl);shown.push(d);
+  if(shown.length>MAX)shown.shift().remove();
+}
+
+function spawnThread(delay,period,jitter){
+  setTimeout(function fire(){
+    addLog(POOL[Math.random()*POOL.length|0]());
+    setTimeout(fire,Math.max(30,period+rnd(-jitter,jitter)));
+  },delay);
+}
+spawnThread(80,  60,  45);
+spawnThread(250, 240, 130);
+spawnThread(500, 600, 420);
+spawnThread(800, 185, 150);
+spawnThread(180, 390, 360);
+spawnThread(1100,1100,650);
+
+for(let i=0;i<16;i++) addLog(POOL[Math.random()*POOL.length|0]());
+</script>
+</body>
+</html>
+
